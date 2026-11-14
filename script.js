@@ -179,16 +179,21 @@ const centerWidth = canvas.width / 2;
 const centerHeight = canvas.height / 2;
 const canvasR = 140;
 
-context.fillStyle = "#466ce4";
-context.fillRect(centerWidth - canvasR, centerHeight - canvasR / 2, canvasR, canvasR / 2);
+// фигура
 
+// квадрат
+context.fillStyle = "#466ce4";
+context.fillRect(centerWidth, centerHeight, canvasR, canvasR);
+
+// треугольник
 context.beginPath();
 context.moveTo(centerWidth, centerHeight);
-context.lineTo(centerWidth, centerHeight + canvasR / 2);
-context.lineTo(centerWidth + canvasR, centerHeight);
+context.lineTo(centerWidth - canvasR, centerHeight);
+context.lineTo(centerWidth, centerHeight - canvasR);
 context.closePath();
 context.fill();
 
+// окружность
 context.beginPath();
 context.moveTo(centerWidth, centerHeight);
 context.arc(centerWidth, centerHeight, canvasR / 2, Math.PI, Math.PI / 2, true);
