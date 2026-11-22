@@ -66,6 +66,11 @@ public final class FastCgiServer {
                     int x = Integer.parseInt(xRaw);
                     double y = Double.parseDouble(yRaw);
                     double r = Double.parseDouble(rRaw);
+
+                    if ((x > 3 || x < -5) || ((y >= 5 || y <= -5) || !Double.isFinite(y)) || (r != 1 &&
+                            r != 1.5 && r != 2 && r != 2.5 && r != 3)) {
+                        invalidValue = true;
+                    }
                 } catch (NumberFormatException e) {
                     invalidNumber = true;
                 }
