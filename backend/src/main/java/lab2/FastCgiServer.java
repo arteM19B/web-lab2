@@ -22,6 +22,13 @@ public final class FastCgiServer {
                     if (parts.length == 2) {
                         String name = parts[0];
                         String value = parts[1];
+                        try {
+                            name = URLDecoder.decode(name, StandardCharsets.UTF_8);
+                            value = URLDecoder.decode(value, StandardCharsets.UTF_8);
+                        } catch (IllegalArgumentException e) {
+                            malformed = true;
+                            continue;
+                        }
                         if ("x".equals(name)) {
                             if (xRaw != null) {
                                 duplicate = true;
