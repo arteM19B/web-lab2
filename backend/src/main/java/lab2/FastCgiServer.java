@@ -13,10 +13,13 @@ public final class FastCgiServer {
             String xRaw = null;
             String yRaw = null;
             String rRaw = null;
+
             boolean duplicate = false;
             boolean malformed = false;
+
             String method = System.getProperty("REQUEST_METHOD");
             String query = System.getProperty("QUERY_STRING");
+
             if (query != null && !query.isEmpty()) {
                 String[] pairs = query.split("&", -1);
                 for (String pair : pairs) {
@@ -24,6 +27,7 @@ public final class FastCgiServer {
                     if (parts.length == 2) {
                         String name = parts[0];
                         String value = parts[1];
+
                         try {
                             name = URLDecoder.decode(name, StandardCharsets.UTF_8);
                             value = URLDecoder.decode(value, StandardCharsets.UTF_8);
@@ -76,8 +80,26 @@ public final class FastCgiServer {
                 }
             }
 
-            System.out.println("Content-Type: application/json; charset=UTF-8\r\n\r\n");
-            System.out.println("{\"status\":\"ok\"}");
+            boolean badRequest = invalidNumber || invalidValue || missing || malformed || duplicate;
+            String status = "";
+            if (!"GET".equals(method)) {
+                status = "405";
+                System.out.println("Status: " + status + " Method Not Allowed");
+                System.out.println("Allow: GET");
+            } else if (badRequest) {
+                status = "400";
+                System.out.println("Status: " + status + " Bad Request");
+            } else {
+                status = "200";
+                System.out.println("Status: " + status + " OK");
+            }
+            System.out.print("Content-Type: application/json; charset=UTF-8\r\n\r\n");
+
+            if ("200".equals(status)) {
+                System.out.println("{\"status\":\"ok\"}");
+            } else {
+                System.out.println("{\"error\":\"Некорректный запрос\"}");
+            }
             System.out.flush();
         }
     }
