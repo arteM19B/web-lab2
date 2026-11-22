@@ -12,6 +12,7 @@ public final class FastCgiServer {
             String yRaw = null;
             String rRaw = null;
             boolean duplicate = false;
+            boolean malformed = false;
             String method = System.getProperty("REQUEST_METHOD");
             String query = System.getProperty("QUERY_STRING");
             if (query != null && !query.isEmpty()) {
@@ -39,7 +40,11 @@ public final class FastCgiServer {
                             } else {
                                 rRaw = value;
                             }
+                        } else {
+                            malformed = true;
                         }
+                    } else {
+                        malformed = true;
                     }
                 }
             }
