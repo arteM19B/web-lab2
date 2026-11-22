@@ -1,6 +1,8 @@
 package lab2;
 
 import com.fastcgi.FCGIInterface;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 
 public final class FastCgiServer {
@@ -57,13 +59,14 @@ public final class FastCgiServer {
             }
             boolean missing = xRaw == null || yRaw == null || rRaw == null;
 
+            boolean invalidNumber = false;
             if ("GET".equals(method) && !missing && !malformed && !duplicate) {
                 try {
                     int x = Integer.parseInt(xRaw);
                     double y = Double.parseDouble(yRaw);
                     double r = Double.parseDouble(rRaw);
                 } catch (NumberFormatException e) {
-                    // вывод об ошибке
+                    invalidNumber = true;
                 }
             }
 
