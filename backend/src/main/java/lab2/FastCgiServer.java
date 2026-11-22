@@ -56,6 +56,17 @@ public final class FastCgiServer {
                 }
             }
             boolean missing = xRaw == null || yRaw == null || rRaw == null;
+
+            if (method == "GET" && !missing && !malformed && !malformed) {
+                try {
+                    int x = Integer.parseInt(xRaw);
+                    double y = Double.parseDouble(yRaw);
+                    double r = Double.parseDouble(rRaw);
+                } catch (NumberFormatException e) {
+                    // вывод об ошибке
+                }
+            }
+
             System.out.println("Content-Type: application/json; charset=UTF-8\r\n\r\n");
             System.out.println("{\"status\":\"ok\"}");
             System.out.flush();
