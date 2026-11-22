@@ -1,23 +1,23 @@
 {
-  "name": "lab1",
+  "name": "lab2",
   "version": "1.0.0",
   "description": "",
-  "main": "script.js",
+  "main": "frontend/script.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arteM19B/web-lab1.git"
+    "url": "git+https://github.com/arteM19B/web-lab2.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/arteM19B/web-lab1/issues"
+    "url": "https://github.com/arteM19B/web-lab2/issues"
   },
-  "homepage": "https://github.com/arteM19B/web-lab1#readme",
+  "homepage": "https://github.com/arteM19B/web-lab2#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.13.0",

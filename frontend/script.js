@@ -1,36 +1,23 @@
 const form = document.querySelector("form");
 const yInput = document.getElementById("coordinate-y");
-let selectedR = null;
 const availableR = [1, 1.5, 2, 2.5, 3];
 const availableX = [-5, -4, -3, -2, -1, 0, 1, 2, 3];
 const statusMessage = document.getElementById("status-messages");
 const ruleTextY = new RegExp("^" + yInput.pattern + "$");
 const historyArray = [];
 
-const rInput = document.querySelectorAll(
-    'fieldset[id="coordinate-r"] button'
-);
 
-// нажатие на кнопку R
-for (const rButton of rInput) {
-    rButton.addEventListener("click", () => {
-        for (const button of rInput) {
-            button.classList.remove("selected-r");
-            button.setAttribute("aria-pressed", "false");
-        }
-        selectedR = Number(rButton.value);
-        rButton.classList.add("selected-r");
-        rButton.setAttribute("aria-pressed", "true");
-    });
-}
+
 
 // обработка при нажатии кнопки "проверить"
 form.addEventListener("submit", (event) => {
     statusMessage.textContent = "";
-    const xInput = document.querySelectorAll(
-        'input[name="x"]:checked'
+    const rInput = document.querySelectorAll(
+        'input[name="r"]:checked'
     );
-    const xNumbers = [];
+    const rNumbers = [];
+    const xInput = document.getElementById("coordinate-x");
+    const selectedX = Number(xInput.value);
     event.preventDefault();
 
     const yInputClear = yInput.value.trim();
@@ -44,28 +31,28 @@ form.addEventListener("submit", (event) => {
         const yInputNumber = Number(yInputClear);
         if (!Number.isFinite(yInputNumber)) {
             statusMessage.textContent = "В поле Y введено не число или не конечное число";
-        } else if (yInputNumber <= -3 || yInputNumber >= 5) {
-            statusMessage.textContent = "Число Y не подходит по условию, используйте интервал (-3, 5)";
-        } else if (xInput.length === 0) {
-            statusMessage.textContent = "Необходимо выбрать хотя бы 1 X";
-        } else if (selectedR === null || !availableR.includes(selectedR)) {
-            statusMessage.textContent = "R не выбрано или не соответствует допустимым значениям";
+        } else if (yInputNumber <= -5 || yInputNumber >= 5) {
+            statusMessage.textContent = "Число Y не подходит по условию, используйте интервал (-5, 5)";
+        } else if (rInput.length === 0) {
+            statusMessage.textContent = "Необходимо выбрать хотя бы 1 R";
+        } else if (!availableX.includes(selectedX)) {
+            statusMessage.textContent = "X не выбрано или не соответствует допустимым значениям";
         } else {
-            for (const checkbox of xInput) {
-                const newX = Number(checkbox.value);
-                if (!availableX.includes(newX)) {
-                    statusMessage.textContent = "Выбран X, которого нет в списке допустимых";
+            for (const checkbox of rInput) {
+                const newR = Number(checkbox.value);
+                if (!availableR.includes(newR)) {
+                    statusMessage.textContent = "Выбран R, которого нет в списке допустимых";
                     return;
                 }
-                xNumbers.push(newX);
+                rNumbers.push(newR);
             }
             const createdAt = Date.now();
-            for (const x of xNumbers) {
-                const logicalResult = isInside(x, yInputNumber, selectedR);
+            for (const r of rNumbers) {
+                const logicalResult = isInside(selectedX, yInputNumber, r);
                 const resultObject = {
-                    xCurrent: x,
+                    xCurrent: selectedX,
                     yCurrent: yInputNumber,
-                    rCurrent: selectedR,
+                    rCurrent: r,
                     logicalResult: logicalResult,
                     createdTime: createdAt
                 };
@@ -141,13 +128,13 @@ function checkSavedObject(savedObj) {
     return availableX.includes(savedObj.xCurrent)
         && availableR.includes(savedObj.rCurrent)
         && (Number.isFinite(savedObj.createdTime) && !isNaN((new Date(savedObj.createdTime)).getTime()))
-        && (savedObj.yCurrent < 5 && savedObj.yCurrent > -3 && Number.isFinite(savedObj.yCurrent))
+        && (savedObj.yCurrent < 5 && savedObj.yCurrent > -5 && Number.isFinite(savedObj.yCurrent))
         && typeof savedObj.logicalResult === "boolean";
 
 }
 
 function isInsideRectangle(x, y, r) {
-    return (y <= r / 2 && y >= 0) && (x >= -r && x <= 0);
+    return (y >= -r && y <= 0) && (x >= 0 && x <= r);
 }
 
 function isInsideCircle(x, y, r) {
@@ -155,7 +142,7 @@ function isInsideCircle(x, y, r) {
 }
 
 function isInsideTriangle(x, y, r) {
-    return y <= 0 && (y >= 0.5 * x - r / 2) && x >= 0;
+    return y >= 0 && (y <= x + r) && x <= 0;
 }
 
 // проверка попадания точки

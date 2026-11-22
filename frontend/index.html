@@ -39,65 +39,50 @@
                         title="Десятичное число с точкой в дробной части."
                         required>
                 <p id="about-req-field">* - обязательное поле</p>
-                <p id="y-description">Y должен быть больше -3 и меньше 5</p>
+                <p id="y-description">Y должен быть больше -5 и меньше 5</p>
 
                 <fieldset>
-                    <legend>Выберите координату X:</legend>
+                    <legend>Выберите координату R:</legend>
 
                     <label>
-                        <input type="checkbox" name="x" value="-5">
-                        -5
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="x" value="-4">
-                        -4
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="x" value="-3">
-                        -3
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="x" value="-2">
-                        -2
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="x" value="-1">
-                        -1
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="x" value="0">
-                        0
-                    </label>
-
-                    <label>
-                        <input type="checkbox" name="x" value="1">
+                        <input type="checkbox" name="r" value="1">
                         1
                     </label>
 
                     <label>
-                        <input type="checkbox" name="x" value="2">
+                        <input type="checkbox" name="r" value="1.5">
+                        1.5
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="r" value="2">
                         2
                     </label>
 
                     <label>
-                        <input type="checkbox" name="x" value="3">
+                        <input type="checkbox" name="r" value="2.5">
+                        2.5
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="r" value="3">
                         3
                     </label>
                 </fieldset>
 
-                <fieldset id="coordinate-r">
-                    <legend>Выберите R</legend>
-                    <button type="button" value="1" aria-pressed="false">1</button>
-                    <button type="button" value="1.5" aria-pressed="false">1,5</button>
-                    <button type="button" value="2" aria-pressed="false">2</button>
-                    <button type="button" value="2.5" aria-pressed="false">2,5</button>
-                    <button type="button" value="3" aria-pressed="false">3</button>
-                </fieldset>
+                <label for="coordinate-x">Выберите X:</label>
+                <select id="coordinate-x" name="x">
+                    <option value="-5">-5</option>
+                    <option value="-4">-4</option>
+                    <option value="-3">-3</option>
+                    <option value="-2">-2</option>
+                    <option value="-1">-1</option>
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                </select>
+
                 <p id="status-messages" aria-live="polite"></p>
                 <button type="submit">Проверить</button>
             </form>
