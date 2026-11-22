@@ -57,7 +57,7 @@ public final class FastCgiServer {
             }
             boolean missing = xRaw == null || yRaw == null || rRaw == null;
 
-            if (method == "GET" && !missing && !malformed && !malformed) {
+            if ("GET".equals(method) && !missing && !malformed && !duplicate) {
                 try {
                     int x = Integer.parseInt(xRaw);
                     double y = Double.parseDouble(yRaw);
