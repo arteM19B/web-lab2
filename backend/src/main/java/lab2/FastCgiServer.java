@@ -8,6 +8,42 @@ public final class FastCgiServer {
         FCGIInterface fcgi = new FCGIInterface();
 
         while (fcgi.FCGIaccept() >= 0) {
+            String xRaw = null;
+            String yRaw = null;
+            String rRaw = null;
+            boolean duplicate = false;
+            String method = System.getProperty("REQUEST_METHOD");
+            String query = System.getProperty("QUERY_STRING");
+            if (query != null && !query.isEmpty()) {
+                String[] pairs = query.split("&", -1);
+                for (String pair : pairs) {
+                    String[] parts = pair.split("=", 2);
+                    if (parts.length == 2) {
+                        String name = parts[0];
+                        String value = parts[1];
+                        if ("x".equals(name)) {
+                            if (xRaw != null) {
+                                duplicate = true;
+                            } else {
+                                xRaw = value;
+                            }
+                        } else if ("y".equals(name)) {
+                            if (yRaw != null) {
+                                duplicate = true;
+                            } else {
+                                yRaw = value;
+                            }
+                        } else if ("r".equals(name)) {
+                            if (rRaw != null) {
+                                duplicate = true;
+                            } else {
+                                rRaw = value;
+                            }
+                        }
+                    }
+                }
+            }
+            boolean missing = xRaw == null || yRaw == null || rRaw == null;
             System.out.println("Content-Type: application/json; charset=UTF-8\r\n\r\n");
             System.out.println("{\"status\":\"ok\"}");
             System.out.flush();
