@@ -63,6 +63,8 @@ public final class FastCgiServer {
             }
             boolean missing = xRaw == null || yRaw == null || rRaw == null;
 
+            String successBody = null;
+
             boolean invalidNumber = false;
             boolean invalidValue = false;
             if ("GET".equals(method) && !missing && !malformed && !duplicate) {
@@ -74,6 +76,12 @@ public final class FastCgiServer {
                     if ((x > 3 || x < -5) || ((y >= 5 || y <= -5) || !Double.isFinite(y)) || (r != 1 &&
                             r != 1.5 && r != 2 && r != 2.5 && r != 3)) {
                         invalidValue = true;
+                    } else {
+                        boolean hit = checkPoint(x, y, r);
+                        successBody = "{\"x\":" + x
+                                + ",\"y\":" + y
+                                + ",\"r\":" + r
+                                + ",\"hit\":" + hit + "}";
                     }
                 } catch (NumberFormatException e) {
                     invalidNumber = true;
@@ -96,11 +104,21 @@ public final class FastCgiServer {
             System.out.print("Content-Type: application/json; charset=UTF-8\r\n\r\n");
 
             if ("200".equals(status)) {
-                System.out.println("{\"status\":\"ok\"}");
+                System.out.println(successBody);
             } else {
                 System.out.println("{\"error\":\"Некорректный запрос\"}");
             }
             System.out.flush();
         }
     }
+
+    private static boolean checkPoint(int x, double y, double r) {
+        boolean rectangle = x >= 0 && x <= r && y >= -r && y <= 0;
+        boolean quarterCircle = x <= 0 && y <= 0
+                && x * x + y * y <= (r / 2) * (r / 2);
+        boolean triangle = x <= 0 && y >= 0 && y <= x + r;
+
+        return rectangle || quarterCircle || triangle;
+    }
+
 }
