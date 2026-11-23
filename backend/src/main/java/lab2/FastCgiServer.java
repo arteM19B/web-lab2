@@ -41,6 +41,7 @@ public final class FastCgiServer {
                             malformed = true;
                             continue;
                         }
+
                         if ("x".equals(name)) {
                             if (xRaw != null) {
                                 duplicate = true;
