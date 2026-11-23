@@ -9,6 +9,8 @@ public final class FastCgiServer {
     public static void main(String[] args) {
         FCGIInterface fcgi = new FCGIInterface();
 
+        private static final List<checkResult> HISTORY = new ArrayList<>;
+
         while (fcgi.FCGIaccept() >= 0) {
             String xRaw = null;
             String yRaw = null;
