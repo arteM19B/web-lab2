@@ -25,6 +25,8 @@ public final class FastCgiServer {
 
             String method = System.getProperty("REQUEST_METHOD");
             String query = System.getProperty("QUERY_STRING");
+            String requestUri = System.getProperty("REQUEST_URI", "");
+            String uri = requestUri.split("\\?", 2)[0];
 
             if (query != null && !query.isEmpty()) {
                 String[] pairs = query.split("&", -1);
