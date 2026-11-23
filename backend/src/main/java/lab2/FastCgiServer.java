@@ -3,8 +3,10 @@ package lab2;
 import com.fastcgi.FCGIInterface;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.StringJoiner;
 
 
 public final class FastCgiServer {
@@ -15,6 +17,7 @@ public final class FastCgiServer {
 
 
         while (fcgi.FCGIaccept() >= 0) {
+            long startedAt = System.nanoTime();
             String xRaw = null;
             String yRaw = null;
             String rRaw = null;
@@ -26,6 +29,19 @@ public final class FastCgiServer {
             String query = System.getProperty("QUERY_STRING");
             String requestUri = System.getProperty("REQUEST_URI", "");
             String uri = requestUri.split("\\?", 2)[0];
+
+            if ("GET".equals(method) && "/api/history".equals(uri)) {
+                StringJoiner items = new StringJoiner(",", "{\"history\":[", "]}");
+                for (checkResult result : HISTORY) {
+                    items.add(resultToJson(result));
+                }
+                sendJson(200, items.toString());
+                continue;
+            }
+            if ("GET".equals(method) && !"/api/check".equals(uri)) {
+                sendJson(404, "{\"error\":\"Неизвестный путь\"}");
+                continue;
+            }
 
             if (query != null && !query.isEmpty()) {
                 String[] pairs = query.split("&", -1);
@@ -86,10 +102,11 @@ public final class FastCgiServer {
                         invalidValue = true;
                     } else {
                         boolean hit = checkPoint(x, y, r);
-                        successBody = "{\"x\":" + x
-                                + ",\"y\":" + y
-                                + ",\"r\":" + r
-                                + ",\"hit\":" + hit + "}";
+                        String checkedAt = Instant.now().toString();
+                        double processingTimeMs = (System.nanoTime() - startedAt) / 1_000_000.0;
+                        checkResult result = new checkResult(x, y, r, hit, checkedAt, processingTimeMs);
+                        HISTORY.add(result);
+                        successBody = resultToJson(result);
                     }
                 } catch (NumberFormatException e) {
                     invalidNumber = true;
@@ -97,26 +114,9 @@ public final class FastCgiServer {
             }
 
             boolean badRequest = invalidNumber || invalidValue || missing || malformed || duplicate;
-            String status = "";
-            if (!"GET".equals(method)) {
-                status = "405";
-                System.out.println("Status: " + status + " Method Not Allowed");
-                System.out.println("Allow: GET");
-            } else if (badRequest) {
-                status = "400";
-                System.out.println("Status: " + status + " Bad Request");
-            } else {
-                status = "200";
-                System.out.println("Status: " + status + " OK");
-            }
-            System.out.print("Content-Type: application/json; charset=UTF-8\r\n\r\n");
-
-            if ("200".equals(status)) {
-                System.out.println(successBody);
-            } else {
-                System.out.println("{\"error\":\"Некорректный запрос\"}");
-            }
-            System.out.flush();
+            int status = !"GET".equals(method) ? 405 : badRequest ? 400 : 200;
+            String body = status == 200 ? successBody : "{\"error\":\"Некорректный запрос\"}";
+            sendJson(status, body);
         }
     }
 
