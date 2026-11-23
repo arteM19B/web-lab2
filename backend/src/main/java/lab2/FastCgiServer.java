@@ -129,8 +129,36 @@ public final class FastCgiServer {
         return rectangle || quarterCircle || triangle;
     }
 
-    record checkResult(int x, double y, double r, boolean hit,
-                       String checkedAt, double processingTimeMs) {
-
+    private static String resultToJson(checkResult result) {
+        return "{\"x\":" + result.x()
+                + ",\"y\":" + result.y()
+                + ",\"r\":" + result.r()
+                + ",\"hit\":" + result.hit()
+                + ",\"checkedAt\":\"" + result.checkedAt() + "\""
+                + ",\"processingTimeMs\":" + result.processingTimeMs()
+                + "}";
     }
+
+    private static void sendJson(int status, String body) {
+        String reason = switch (status) {
+            case 200 -> "OK";
+            case 400 -> "Bad Request";
+            case 404 -> "Not Found";
+            case 405 -> "Method Not Allowed";
+            default -> "Internal Server Error";
+        };
+
+        System.out.print("Status: " + status + " " + reason + "\r\n");
+        System.out.print("Content-Type: application/json; charset=UTF-8\r\n");
+        System.out.print("Cache-Control: no-store\r\n");
+        if (status == 405) {
+            System.out.print("Allow: GET\r\n");
+        }
+        System.out.print("\r\n");
+        System.out.print(body);
+        System.out.flush();
+    }
+
+    record checkResult(int x, double y, double r, boolean hit,
+                       String checkedAt, double processingTimeMs) {}
 }
