@@ -8,6 +8,8 @@ import java.util.ArrayList;
 
 
 public final class FastCgiServer {
+    private static final List<checkResult> HISTORY = new ArrayList<>();
+
     public static void main(String[] args) {
         FCGIInterface fcgi = new FCGIInterface();
 
