@@ -121,4 +121,8 @@ public final class FastCgiServer {
         return rectangle || quarterCircle || triangle;
     }
 
+    record checkResult(int x, double y, double r, boolean hit,
+                       String checkedAt, double processingTimeMs) {
+
+    }
 }
