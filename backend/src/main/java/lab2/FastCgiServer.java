@@ -3,6 +3,8 @@ package lab2;
 import com.fastcgi.FCGIInterface;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.ArrayList;
 
 
 public final class FastCgiServer {
