@@ -4,10 +4,6 @@ const availableR = [1, 1.5, 2, 2.5, 3];
 const availableX = [-5, -4, -3, -2, -1, 0, 1, 2, 3];
 const statusMessage = document.getElementById("status-messages");
 const ruleTextY = new RegExp("^" + yInput.pattern + "$");
-const historyArray = [];
-
-
-
 
 // обработка при нажатии кнопки "проверить"
 form.addEventListener("submit", async (event) => {
@@ -99,58 +95,25 @@ function rowAppend(checkObject) {
     tableElement.append(tableRow);
 }
 
-// восстановление данных из localStorage
-try {
-    const savedHistory = localStorage.getItem("history");
-    if (savedHistory !== null) {
-        const historyData = JSON.parse(savedHistory);
-        if (Array.isArray(historyData)) {
-            for (const historyObject of historyData) {
-                if (checkSavedObject(historyObject)) {
-                    historyArray.push(historyObject);
-                    rowAppend(historyObject);
-                } else {
-                    statusMessage.textContent = "Часть истории не удалось восстановить";
-                }
-            }
-        } else {
-            statusMessage.textContent = "Сохранённая история имеет неверный формат";
+// восстановление данных с сервера
+async function loadHistory() {
+    try {
+        const response = await fetch('/api/history');
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error ?? `Ошибка HTTP ${response.status}`);
         }
+
+        for (const historyRow of data.history) {
+            rowAppend(historyRow);
+        }
+    } catch (error) {
+        statusMessage.textContent = error.message;
     }
-} catch (error) {
-    statusMessage.textContent = "Не удалось восстановить историю";
-    console.error(error);
 }
 
-// проверка сохраненного объекта для восстановления
-function checkSavedObject(savedObj) {
-    if (savedObj === null || typeof savedObj !== "object") {
-        return false;
-    }
-    return availableX.includes(savedObj.xCurrent)
-        && availableR.includes(savedObj.rCurrent)
-        && (Number.isFinite(savedObj.createdTime) && !isNaN((new Date(savedObj.createdTime)).getTime()))
-        && (savedObj.yCurrent < 5 && savedObj.yCurrent > -5 && Number.isFinite(savedObj.yCurrent))
-        && typeof savedObj.logicalResult === "boolean";
-
-}
-
-function isInsideRectangle(x, y, r) {
-    return (y >= -r && y <= 0) && (x >= 0 && x <= r);
-}
-
-function isInsideCircle(x, y, r) {
-    return (x ** 2 + y ** 2 <= (r / 2) ** 2) && x <= 0 && y <= 0;
-}
-
-function isInsideTriangle(x, y, r) {
-    return y >= 0 && (y <= x + r) && x <= 0;
-}
-
-// проверка попадания точки
-function isInside(x, y, r) {
-    return isInsideRectangle(x, y, r) || isInsideCircle(x, y, r) || isInsideTriangle(x, y, r);
-}
+loadHistory();
 
 // преобразование временной метки в стандартное представление
 function formatDateTime(createdAt) {
