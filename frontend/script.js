@@ -10,7 +10,7 @@ const historyArray = [];
 
 
 // обработка при нажатии кнопки "проверить"
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
     statusMessage.textContent = "";
     const rInput = document.querySelectorAll(
         'input[name="r"]:checked'
@@ -46,26 +46,24 @@ form.addEventListener("submit", (event) => {
                 }
                 rNumbers.push(newR);
             }
-            const createdAt = Date.now();
-            for (const r of rNumbers) {
-                const logicalResult = isInside(selectedX, yInputNumber, r);
-                const resultObject = {
-                    xCurrent: selectedX,
-                    yCurrent: yInputNumber,
-                    rCurrent: r,
-                    logicalResult: logicalResult,
-                    createdTime: createdAt
-                };
-                historyArray.push(resultObject);
-                rowAppend(resultObject);
-            }
             try {
-                const historyArrayText = JSON.stringify(historyArray);
-                localStorage.setItem("history", historyArrayText);
+                for (const r of rNumbers) {
+                    const params = new URLSearchParams({
+                        x: String(selectedX),
+                        y: String(yInputNumber),
+                        r: String(r)
+                    });
+                    const response = await fetch(`api/check?${params}`);
+                    const data = await response.json();
+                    console.log(data);
+
+                    if (!response.ok) {
+                        throw new Error(data.error ?? `Ошибка HTTP ${response.status}`);
+                    }
+                }
             } catch (error) {
                 console.error(error);
-                statusMessage.textContent = "Результаты отображены, но сохранить" +
-                    " историю не удалось";
+                statusMessage.textContent = error.message;
             }
         }
     }
