@@ -60,6 +60,7 @@ form.addEventListener("submit", async (event) => {
                     if (!response.ok) {
                         throw new Error(data.error ?? `Ошибка HTTP ${response.status}`);
                     }
+                    rowAppend(data);
                 }
             } catch (error) {
                 console.error(error);
@@ -78,20 +79,23 @@ function rowAppend(checkObject) {
     const tableR = document.createElement("td");
     const tableCheck = document.createElement("td");
     const tableDate = document.createElement("td");
-    tableX.textContent = checkObject.xCurrent;
-    tableY.textContent = checkObject.yCurrent;
-    tableR.textContent = checkObject.rCurrent;
-    if (checkObject.logicalResult) {
+    const tableProcessingTime = document.createElement("td")
+    tableX.textContent = checkObject.x;
+    tableY.textContent = checkObject.y;
+    tableR.textContent = checkObject.r;
+    if (checkObject.hit) {
         tableCheck.textContent = "Попадание";
     } else {
         tableCheck.textContent = "Промах";
     }
-    tableDate.textContent = formatDateTime(checkObject.createdTime);
+    tableDate.textContent = formatDateTime(new Date(checkObject.checkedAt));
+    tableProcessingTime.textContent = checkObject.processingTimeMs;
     tableRow.append(tableX);
     tableRow.append(tableY);
     tableRow.append(tableR);
     tableRow.append(tableCheck);
     tableRow.append(tableDate);
+    tableRow.append(tableProcessingTime);
     tableElement.append(tableRow);
 }
 
