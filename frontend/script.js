@@ -211,7 +211,7 @@ context.textAlign = "left";
 context.textBaseline = "middle";
 context.fillText("R", centerWidth + 10, centerHeight - canvasR);
 context.fillText("R/2", centerWidth + 10, centerHeight - canvasR / 2);
-context.fillText("-R", centerWidth + 10, centerHeight + canvasR);
+context.fillText("-R", centerWidth + 10, centerHeight + canvasR + 10);
 context.fillText("-R/2", centerWidth + 10, centerHeight + canvasR / 2);
 
 context.textAlign = "center";
