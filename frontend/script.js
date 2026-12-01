@@ -54,7 +54,7 @@ form.addEventListener("submit", async (event) => {
                     console.log(data);
 
                     if (!response.ok) {
-                        throw new Error(data.error ?? `Ошибка HTTP ${response.status}`);
+                        statusMessage.textContent = data.error ?? `Ошибка HTTP ${response.status}`;
                     }
                     rowAppend(data);
                 }
