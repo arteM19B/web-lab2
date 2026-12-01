@@ -97,23 +97,21 @@ function rowAppend(checkObject) {
 
 // восстановление данных с сервера
 async function loadHistory() {
-    try {
-        const response = await fetch('/api/history');
-        const data = await response.json();
+    const response = await fetch('/api/history');
+    const data = await response.json();
 
-        if (!response.ok) {
-            throw new Error(data.error ?? `Ошибка HTTP ${response.status}`);
-        }
+    if (!response.ok) {
+        throw new Error(data.error ?? `Ошибка HTTP ${response.status}`);
+    }
 
-        for (const historyRow of data.history) {
-            rowAppend(historyRow);
-        }
-    } catch (error) {
-        statusMessage.textContent = error.message;
+    for (const historyRow of data.history) {
+        rowAppend(historyRow);
     }
 }
 
-loadHistory();
+loadHistory().catch((error) => {
+    statusMessage.textContent = error.message;
+});
 
 // преобразование временной метки в стандартное представление
 function formatDateTime(createdAt) {
