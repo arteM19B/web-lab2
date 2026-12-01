@@ -18,12 +18,6 @@ public final class FastCgiServer {
 
         while (fcgi.FCGIaccept() >= 0) {
             long startedAt = System.nanoTime();
-            String xRaw = null;
-            String yRaw = null;
-            String rRaw = null;
-
-            boolean duplicate = false;
-            boolean malformed = false;
 
             String method = System.getProperty("REQUEST_METHOD");
             String query = System.getProperty("QUERY_STRING");
@@ -38,85 +32,30 @@ public final class FastCgiServer {
                 sendJson(200, items.toString());
                 continue;
             }
-            if ("GET".equals(method) && !"/api/check".equals(uri)) {
+
+            if (!"/api/history".equals(uri) && !"/api/check".equals(uri)) {
                 sendJson(404, "{\"error\":\"Неизвестный путь\"}");
                 continue;
             }
 
-            if (query != null && !query.isEmpty()) {
-                String[] pairs = query.split("&", -1);
-                for (String pair : pairs) {
-                    String[] parts = pair.split("=", 2);
-                    if (parts.length == 2) {
-                        String name = parts[0];
-                        String value = parts[1];
-
-                        try {
-                            name = URLDecoder.decode(name, StandardCharsets.UTF_8);
-                            value = URLDecoder.decode(value, StandardCharsets.UTF_8);
-                        } catch (IllegalArgumentException e) {
-                            malformed = true;
-                            continue;
-                        }
-
-                        if ("x".equals(name)) {
-                            if (xRaw != null) {
-                                duplicate = true;
-                            } else {
-                                xRaw = value;
-                            }
-                        } else if ("y".equals(name)) {
-                            if (yRaw != null) {
-                                duplicate = true;
-                            } else {
-                                yRaw = value;
-                            }
-                        } else if ("r".equals(name)) {
-                            if (rRaw != null) {
-                                duplicate = true;
-                            } else {
-                                rRaw = value;
-                            }
-                        } else {
-                            malformed = true;
-                        }
-                    } else {
-                        malformed = true;
-                    }
-                }
+            if (!"GET".equals(method)) {
+                sendJson(405, "{\"error\":\"Допустим только GET\"}");
+                continue;
             }
-            boolean missing = xRaw == null || yRaw == null || rRaw == null;
 
             String successBody = null;
-
-            boolean invalidNumber = false;
-            boolean invalidValue = false;
-            if ("GET".equals(method) && !missing && !malformed && !duplicate) {
-                try {
-                    int x = Integer.parseInt(xRaw);
-                    double y = Double.parseDouble(yRaw);
-                    double r = Double.parseDouble(rRaw);
-
-                    if ((x > 3 || x < -5) || ((y >= 5 || y <= -5) || !Double.isFinite(y)) || (r != 1 &&
-                            r != 1.5 && r != 2 && r != 2.5 && r != 3)) {
-                        invalidValue = true;
-                    } else {
-                        boolean hit = checkPoint(x, y, r);
-                        String checkedAt = Instant.now().toString();
-                        double processingTimeMs = (System.nanoTime() - startedAt) / 1_000_000.0;
-                        checkResult result = new checkResult(x, y, r, hit, checkedAt, processingTimeMs);
-                        HISTORY.add(result);
-                        successBody = resultToJson(result);
-                    }
-                } catch (NumberFormatException e) {
-                    invalidNumber = true;
-                }
+            try {
+                CheckRequest request = parseAndValidate(query);
+                boolean hit = checkPoint(request.x, request.y, request.r);
+                String checkedAt = Instant.now().toString();
+                double processingTimeMs = (System.nanoTime() - startedAt) / 1_000_000.0;
+                checkResult result = new checkResult(request.x, request.y, request.r, hit, checkedAt, processingTimeMs);
+                HISTORY.add(result);
+                successBody = resultToJson(result);
+                sendJson(200, successBody);
+            } catch (BadRequestException e) {
+                sendJson(400, "{\"error\":\"" + e.getMessage() + "\"}");
             }
-
-            boolean badRequest = invalidNumber || invalidValue || missing || malformed || duplicate;
-            int status = !"GET".equals(method) ? 405 : badRequest ? 400 : 200;
-            String body = status == 200 ? successBody : "{\"error\":\"Некорректный запрос\"}";
-            sendJson(status, body);
         }
     }
 
@@ -161,4 +100,81 @@ public final class FastCgiServer {
 
     record checkResult(int x, double y, double r, boolean hit,
                        String checkedAt, double processingTimeMs) {}
+
+    private static CheckRequest parseAndValidate(String query) throws BadRequestException {
+        String xRaw = null;
+        String yRaw = null;
+        String rRaw = null;
+        if (query != null && !query.isEmpty()) {
+            String[] pairs = query.split("&", -1);
+            for (String pair : pairs) {
+                String[] parts = pair.split("=", 2);
+                if (parts.length == 2) {
+                    String name = parts[0];
+                    String value = parts[1];
+
+                    try {
+                        name = URLDecoder.decode(name, StandardCharsets.UTF_8);
+                        value = URLDecoder.decode(value, StandardCharsets.UTF_8);
+                    } catch (IllegalArgumentException e) {
+                        throw new BadRequestException("Неправильно сформированный запрос");
+                    }
+
+                    if ("x".equals(name)) {
+                        if (xRaw != null) {
+                            throw new BadRequestException("Дубликат X в запросе");
+                        } else {
+                            xRaw = value;
+                        }
+                    } else if ("y".equals(name)) {
+                        if (yRaw != null) {
+                            throw new BadRequestException("Дубликат Y в запросе");
+                        } else {
+                            yRaw = value;
+                        }
+                    } else if ("r".equals(name)) {
+                        if (rRaw != null) {
+                            throw new BadRequestException("Дубликат R в запросе");
+                        } else {
+                            rRaw = value;
+                        }
+                    } else {
+                        throw new BadRequestException("Неправильно сформированный запрос");
+                    }
+                } else {
+                    throw new BadRequestException("Неправильно сформированный запрос");
+                }
+            }
+        }
+        if (xRaw == null || yRaw == null || rRaw == null) {
+            throw new BadRequestException("Один или несколько параметров запроса пропущен");
+        }
+
+        try {
+            int x = Integer.parseInt(xRaw);
+            double y = Double.parseDouble(yRaw);
+            double r = Double.parseDouble(rRaw);
+
+            if (x > 3 || x < -5) {
+                throw new BadRequestException("X должен быть в интервале [-5; 3]");
+            } else if (y >= 5 || y <= -5) {
+                throw new BadRequestException("Y должен быть в интервале (-5; 5)");
+            } else if (!Double.isFinite(y)) {
+                throw new BadRequestException("Y не является конечным числом");
+            } else if (r != 1 && r != 1.5 && r != 2 && r != 2.5 && r != 3) {
+                throw new BadRequestException("R должен быть одним из: 1, 1.5, 2, 2.5, 3");
+            }
+            return new CheckRequest(x, y, r);
+        } catch (NumberFormatException e) {
+            throw new BadRequestException("Неправильный тип чисел");
+        }
+    }
+
+    private static final class BadRequestException extends Exception {
+        BadRequestException(String message) {
+            super(message);
+        }
+    }
+
+    private record CheckRequest(int x, double y, double r) {}
 }
